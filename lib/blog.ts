@@ -18,9 +18,12 @@ type Paged = {
 };
 
 /**
- * Null means the API says there is no such thing. Any other failure throws, and
+ * Null means the API says there is no such post. Any other failure throws, and
  * that difference matters: Next keeps serving the last good page when a refresh
  * throws, but would cache a "not found" as the truth.
+ *
+ * Lists always exist, so a 404 for one means this API has no blog yet. That throws
+ * too, which stops a build from replacing the live blog with an empty one.
  */
 async function read<T>(path: string, options: RequestInit): Promise<T | null> {
   const baseUrl = process.env.LEADS_API_URL?.replace(/\/$/, "");
@@ -29,7 +32,7 @@ async function read<T>(path: string, options: RequestInit): Promise<T | null> {
     return null;
   }
   const response = await fetch(`${baseUrl}/api/v1/public/blog${path}`, options);
-  if (response.status === 404) return null;
+  if (response.status === 404 && /^\/(posts|preview)\/./.test(path)) return null;
   if (!response.ok) throw new Error(`Blog API answered ${response.status} for ${path}`);
   return ((await response.json()) as { data: T }).data;
 }
