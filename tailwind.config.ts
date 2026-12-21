@@ -12,6 +12,8 @@ const config: Config = {
           DEFAULT: "#F58220",
           dark: "#E47E1A",
           light: "#FEF3E2",
+          /** The brand orange dark enough to read as text on white (5.9:1). */
+          ink: "#A34A00",
         },
         dark: {
           DEFAULT: "#212529",
